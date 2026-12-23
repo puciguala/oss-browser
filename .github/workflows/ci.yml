@@ -37,7 +37,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-15, windows-latest]
+        # macos-15（arm64）runner 容量紧张时经常排队超时，这里用 Intel runner
+        os: [macos-15-intel, windows-latest]
     steps:
       - uses: actions/checkout@v5
         with:
