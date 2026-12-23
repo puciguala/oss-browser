@@ -55,7 +55,8 @@ jobs:
       matrix:
         include:
           - name: macOS Apple Silicon
-            runner: macos-15
+            # arm64 托管 runner 经常排队超时，改在 Intel runner 上交叉编译 arm64 目标
+            runner: macos-15-intel
             target: aarch64-apple-darwin
           - name: macOS Intel
             runner: macos-15-intel

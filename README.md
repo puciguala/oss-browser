@@ -42,7 +42,7 @@ pnpm app:dev    # Tauri 开发模式
    git push origin master refs/tags/v1.0.0
    ```
 
-工作流先校验 tag 与版本一致并创建草稿 Release，再在 macOS Apple Silicon、macOS Intel、Windows x64 三个 runner 上构建，上传 `.dmg`、NSIS `-setup.exe`、自动更新包和 `latest.json`。最后校验 `latest.json` 覆盖 `darwin-aarch64`、`darwin-x86_64`、`windows-x86_64`、签名非空且引用的资产都已上传，才把草稿发布为 latest。失败重跑同一 tag 时，会删除旧草稿并重新构建；已发布的 Release 不会被覆盖，需要提升版本号再打新 tag。
+工作流先校验 tag 与版本一致并创建草稿 Release，再构建 macOS Apple Silicon（在 Intel runner 上交叉编译 arm64 目标，避开 arm64 runner 排队）、macOS Intel、Windows x64 三套包，上传 `.dmg`、NSIS `-setup.exe`、自动更新包和 `latest.json`。最后校验 `latest.json` 覆盖 `darwin-aarch64`、`darwin-x86_64`、`windows-x86_64`、签名非空且引用的资产都已上传，才把草稿发布为 latest。失败重跑同一 tag 时，会删除旧草稿并重新构建；已发布的 Release 不会被覆盖，需要提升版本号再打新 tag。
 
 ### 首次配置（只需一次）
 
