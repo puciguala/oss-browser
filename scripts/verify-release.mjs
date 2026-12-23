@@ -5,25 +5,42 @@ const repo = process.env.GITHUB_REPOSITORY;
 const tag = process.env.GITHUB_REF_NAME;
 const version = tag?.replace(/^v/, "");
 
-if (!repo || !tag) {
-  console.error("缺少 GITHUB_REPOSITORY / GITHUB_REF_NAME");
+const fail = (message) => {
+  console.error(`::error::${message}`);
   process.exit(1);
+};
+
+if (!repo || !tag) {
+  fail("缺少 GITHUB_REPOSITORY / GITHUB_REF_NAME");
 }
 
 const gh = (...args) =>
   execFileSync("gh", args, { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
 
-const release = JSON.parse(gh("api", `repos/${repo}/releases/tags/${tag}`));
+// 草稿 Release 不能通过 /releases/tags/{tag} 读取（会 404），只能从 Release 列表里找
+const listAll = (path, key) => {
+  const items = [];
+  for (let page = 1; ; page++) {
+    const batch = JSON.parse(gh("api", `repos/${repo}/${path}?per_page=100&page=${page}`));
+    if (!Array.isArray(batch)) fail(`读取 ${key} 失败：返回的不是数组`);
+    items.push(...batch);
+    if (batch.length < 100) return items;
+  }
+};
+
+const release = listAll("releases", "Release 列表").find((item) => item.tag_name === tag);
+if (!release) {
+  fail(`未找到标签 ${tag} 对应的 Release（草稿应由 prepare 任务创建）`);
+}
 if (!release.draft) {
-  console.error(`Release ${tag} 不是草稿，拒绝继续校验/覆盖`);
-  process.exit(1);
+  fail(`Release ${tag} 不是草稿，拒绝继续校验/覆盖`);
 }
 
-const assets = new Map(release.assets.map((asset) => [asset.name, asset]));
+const assetList = listAll(`releases/${release.id}/assets`, "Release 资产列表");
+const assets = new Map(assetList.map((asset) => [asset.name, asset]));
 const latest = assets.get("latest.json");
 if (!latest) {
-  console.error(`Release ${tag} 缺少 latest.json`);
-  process.exit(1);
+  fail(`Release ${tag} 缺少 latest.json`);
 }
 
 const manifest = JSON.parse(
@@ -46,7 +63,7 @@ for (const platform of required) {
   // 旧格式则是 .../releases/download/{tag}/{文件名}，两种都校验
   const assetId = url.pathname.match(/\/releases\/assets\/(\d+)$/)?.[1];
   if (assetId) {
-    if (!release.assets.some((asset) => String(asset.id) === assetId)) {
+    if (!assetList.some((asset) => String(asset.id) === assetId)) {
       problems.push(`${platform} 引用的资产 id ${assetId} 未上传到 Release`);
     }
     continue;
@@ -58,7 +75,7 @@ for (const platform of required) {
 }
 
 if (problems.length > 0) {
-  console.error(problems.map((problem) => `- ${problem}`).join("\n"));
+  for (const problem of problems) console.error(`::error::${problem}`);
   process.exit(1);
 }
 

@@ -31,7 +31,9 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ github.ref_name }}
         run: |
-          draft=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" --jq '.draft' 2>/dev/null) || draft=""
+          # 草稿 Release 通过 /releases/tags 查不到，必须用 Release 列表
+          draft=$(gh release list --repo "$GITHUB_REPOSITORY" --limit 1000 --json tagName,isDraft \
+            --jq ".[] | select(.tagName == \"$TAG\") | .isDraft" 2>/dev/null | head -n 1) || draft=""
           if [ "$draft" = "true" ]; then
             gh release delete "$TAG" --repo "$GITHUB_REPOSITORY" --yes
           elif [ -n "$draft" ]; then
