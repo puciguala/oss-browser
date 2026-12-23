@@ -31,14 +31,12 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ github.ref_name }}
         run: |
-          existing=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" 2>/dev/null || true)
-          if [ -n "$existing" ]; then
-            draft=$(printf '%s' "$existing" | jq -r '.draft')
-            if [ "$draft" != "true" ]; then
-              echo "::error::Release $TAG 已发布，不能覆写；请提升版本号后推送新的 tag"
-              exit 1
-            fi
+          draft=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" --jq '.draft' 2>/dev/null) || draft=""
+          if [ "$draft" = "true" ]; then
             gh release delete "$TAG" --repo "$GITHUB_REPOSITORY" --yes
+          elif [ -n "$draft" ]; then
+            echo "::error::Release $TAG 已发布，不能覆写；请提升版本号后推送新的 tag"
+            exit 1
           fi
           gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --draft --verify-tag \
             --title "OSS Browser $TAG" \
