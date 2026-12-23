@@ -21,10 +21,14 @@ if (tag !== `v${version}`) {
 if (!process.env.TAURI_SIGNING_PRIVATE_KEY?.trim()) {
   errors.push("缺少 Repository secret TAURI_SIGNING_PRIVATE_KEY（Tauri updater 私钥）");
 }
-if (config.plugins?.updater?.pubkey === placeholder && !process.env.TAURI_UPDATER_PUBLIC_KEY?.trim()) {
-  errors.push(
-    "缺少 Repository variable TAURI_UPDATER_PUBLIC_KEY（updater 公钥），或直接把公钥写入 src-tauri/tauri.conf.json",
-  );
+const pubkey = config.plugins?.updater?.pubkey?.trim() ?? "";
+const decodedPubkey = Buffer.from(pubkey, "base64").toString("utf8");
+if (
+  !pubkey ||
+  pubkey === placeholder ||
+  !decodedPubkey.startsWith("untrusted comment: minisign public key:")
+) {
+  errors.push("src-tauri/tauri.conf.json 的 plugins.updater.pubkey 未配置或不是有效的 minisign 公钥");
 }
 if (errors.length > 0) {
   console.error(errors.map((error) => `- ${error}`).join("\n"));

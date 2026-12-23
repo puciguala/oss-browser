@@ -46,15 +46,11 @@ pnpm app:dev    # Tauri 开发模式
 
 ### 首次配置（只需一次）
 
-自动更新使用 Tauri updater 的 minisign 签名，与操作系统代码签名是两回事。在可信机器上生成一对更新签名密钥：
+自动更新使用 Tauri updater 的 minisign 签名，与操作系统代码签名是两回事。updater 公钥已写入 `src-tauri/tauri.conf.json` 的 `plugins.updater.pubkey`，配对的私钥只放在 GitHub Actions Secret 里：
 
-```bash
-pnpm tauri signer generate -w ~/.tauri/oss-browser.key
-```
-
-- **公钥**：在 GitHub 仓库 `Settings → Secrets and variables → Actions → Variables` 新建 `TAURI_UPDATER_PUBLIC_KEY`，值为 `~/.tauri/oss-browser.key.pub` 的完整内容。也可以直接把公钥写入 `src-tauri/tauri.conf.json` 的 `plugins.updater.pubkey`，那样就不需要这个 Variable。
-- **私钥**：在 `Secrets` 新建 `TAURI_SIGNING_PRIVATE_KEY`，值为 `~/.tauri/oss-browser.key` 的完整内容；生成密钥时若设置了密码，再新建 `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` 填入同一密码。私钥和密码都不要提交到仓库。
+- 在 GitHub 仓库 `Settings → Secrets and variables → Actions → Secrets` 新建 `TAURI_SIGNING_PRIVATE_KEY`，值为私钥文件（如 `~/.tauri/oss-browser.key`）的完整内容；生成密钥时若设置了密码，再新建 `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` 填入同一密码。私钥和密码都不要提交到仓库。
 - 仓库需保持公开：客户端匿名访问 `https://github.com/puciguala/oss-browser/releases/latest/download/latest.json` 获取更新清单。
+- 以后若要更换密钥对：用 `pnpm tauri signer generate -w ~/.tauri/oss-browser.key` 生成新密钥，把新公钥 `.key.pub` 的完整内容写入 `plugins.updater.pubkey` 并同步更新 Secret。已安装的客户端只认旧公钥，换钥后需要手动安装一次新版本。
 
 设置里可手动“检查更新”，也可开启“启动时自动检查更新”“发现新版本时自动下载并安装（会重启应用）”。自动更新包和 `latest.json` 的签名由发布工作流在 CI 中用私钥生成，客户端用公钥校验。
 

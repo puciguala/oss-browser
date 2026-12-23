@@ -29,7 +29,7 @@
   },
   "plugins": {
     "updater": {
-      "pubkey": "__TAURI_UPDATER_PUBLIC_KEY__",
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDY5MzlFRDNFMkI2MkUwREEKUldUYTRHSXJQdTA1YVpSK29WNVZOL05tUVVDT1RWbWMwdC8rSWs3dFFEK3RRbGZuZWFPQ205MVYK",
       "endpoints": [
         "https://github.com/puciguala/oss-browser/releases/latest/download/latest.json"
       ]

@@ -25,7 +25,6 @@ jobs:
       - name: Validate version, tag and updater secrets
         env:
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
-          TAURI_UPDATER_PUBLIC_KEY: ${{ vars.TAURI_UPDATER_PUBLIC_KEY }}
         run: node scripts/check-release.mjs
       - name: Create fresh draft release
         env:
@@ -83,11 +82,6 @@ jobs:
           workspaces: src-tauri -> target
           key: ${{ matrix.target }}
       - run: pnpm install --frozen-lockfile
-      - name: Configure updater public key
-        shell: bash
-        env:
-          TAURI_UPDATER_PUBLIC_KEY: ${{ vars.TAURI_UPDATER_PUBLIC_KEY }}
-        run: node scripts/inject-updater-pubkey.mjs
       - name: Build bundles and upload to draft release
         uses: tauri-apps/tauri-action@v1
         env:
