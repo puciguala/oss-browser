@@ -1,0 +1,52 @@
+[package]
+name = "oss-browser"
+version = "1.0.0"
+description = "Aliyun OSS desktop file manager"
+edition = "2021"
+rust-version = "1.90"
+
+[lib]
+name = "oss_browser_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "=2.7.6", features = [] }
+
+[dependencies]
+tauri = { version = "=2.12.2", features = ["tray-icon"] }
+tauri-plugin-dialog = "=2.8.4"
+tauri-plugin-opener = "2"
+tauri-plugin-notification = "2"
+tauri-plugin-clipboard-manager = "2"
+tauri-plugin-drag = "2"
+tauri-plugin-single-instance = "2"
+tauri-plugin-process = "=2.4.0"
+tauri-plugin-updater = "=2.9.0"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["full"] }
+reqwest = { version = "0.12", features = ["json", "stream"] }
+http = "1"
+reqsign-core = "4"
+reqsign-aliyun-oss = "4"
+reqsign-crypto-rustcrypto = "1"
+quick-xml = "0.38"
+chrono = "0.4"
+percent-encoding = "2"
+keyring = { version = "3", features = ["apple-native", "windows-native"] }
+thiserror = "2"
+uuid = { version = "1", features = ["v4"] }
+futures-util = "0.3"
+md-5 = "0.11"
+base64 = "0.22"
+tokio-util = { version = "0.7", features = ["io"] }
+bytes = "1"
+url = "2"
+libc = "0.2"
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+panic = "abort"
+strip = true

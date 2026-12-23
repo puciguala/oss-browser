@@ -1,0 +1,22 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Capabilities for the main window",
+  "windows": [
+    "main"
+  ],
+  "permissions": [
+    "core:default",
+    "core:window:allow-close",
+    "core:window:allow-start-dragging",
+    "core:window:allow-set-title",
+    "core:window:allow-set-badge-count",
+    "dialog:default",
+    "opener:default",
+    "notification:default",
+    "clipboard-manager:default",
+    "drag:default",
+    "updater:default",
+    "process:default"
+  ]
+}

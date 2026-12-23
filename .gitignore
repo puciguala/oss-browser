@@ -1,0 +1,13 @@
+node_modules/
+dist/
+release/
+upstream/
+
+src-tauri/target/
+src-tauri/gen/
+
+.pnpm-store/
+.cargo-home/
+.secrets/
+.DS_Store
+*.log
